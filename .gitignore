@@ -1,2 +1,5 @@
 /build
 /marut
+
+compile_commands.json
+/.cache
