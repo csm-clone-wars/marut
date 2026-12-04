@@ -1,10 +1,9 @@
 #include "string_type.h"
 #include "helpers.h"
 #include "memory_helpers.h"
-#include <stdlib.h>
 #include <string.h>
 
-String StringNew(char *text) {
+String StringNew(const char *text) {
   if (text == NULL)
     panic("internal-error: NULL passed to StringNew().");
 
@@ -22,7 +21,23 @@ void StringFree(String *s) {
   if (s == NULL)
     panic("internal-error: NULL passed to StringFree()");
 
+  if (s->s == NULL)
+    panic("internal-error: Already freed String is passed to StringFree().");
+
   s->len = 0;
   s->cap = 0;
   delete (s->s);
+  s->s = NULL;
+}
+
+String StringCopy(String *s) {
+  if (s == NULL)
+    panic("internal-error: NULL passed to StringCopy().");
+
+  if (s->s == NULL)
+    panic("internal-error: Already freed String is passed to StringCopy().");
+
+  String new_s = StringNew(s->s);
+
+  return new_s;
 }

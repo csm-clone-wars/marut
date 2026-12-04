@@ -10,10 +10,17 @@ void *new (size_t bytes) {
   return ptr;
 }
 
+void *resize(void *ptr, size_t bytes) {
+  void *result = realloc(ptr, bytes);
+  if (result == NULL)
+    panic("internal-error: Memory reallocation failed.");
+
+  return result;
+}
+
 void delete (void *ptr) {
   if (ptr == NULL)
     return;
 
   free(ptr);
-  ptr = NULL;
 }

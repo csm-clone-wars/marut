@@ -8,7 +8,8 @@ typedef struct {
   size_t cap;
 } String;
 
-String StringNew(char *text);
+String StringNew(const char *text);
 void StringFree(String *s);
+String StringCopy(String *s);
 
 #endif
