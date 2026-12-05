@@ -10,11 +10,12 @@ marut
 
 ## Make Commands
 
-- `make` - Build the project
-- `make all` - Same as make
-- `make -j$(nproc)` - Build using all available CPU cores
-- `make clean` - Remove build/ and the output binary
-- `make rebuild` - Clean everything and rebuild
+```
+make           # Debug build
+make release   # Release build
+make clean     # Clean generated files
+make rebuild   # Clean and rebuild debug
+```
 
 ## License
 

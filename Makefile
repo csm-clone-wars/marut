@@ -7,44 +7,79 @@ CC       := gcc
 TARGET   := marut
 
 STD      := c11
-OPT      := 2
 
-CFLAGS   := -std=$(STD) -O$(OPT) -Wall -Wextra -Wpedantic
+WARNINGS := -Wall -Wextra -Wpedantic
 CPPFLAGS := -Iinclude -MMD -MP
-LDFLAGS  :=
-LDLIBS   :=
 
-BUILD    := build
+DEBUG_FLAGS   := -g -O0 -fno-omit-frame-pointer
+RELEASE_FLAGS := -O2
+
+BUILD := build
 
 # ==========================================
 # Source files
 # ==========================================
 
-SOURCES := $(wildcard *.c)
+SOURCES := $(wildcard src/*.c)
 
-OBJECTS := $(patsubst %.c,$(BUILD)/%.o,$(SOURCES))
-DEPS    := $(OBJECTS:.o=.d)
+# ==========================================
+# Build directories and objects
+# ==========================================
+
+DEBUG_DIR := $(BUILD)/debug
+RELEASE_DIR := $(BUILD)/release
+
+DEBUG_TARGET := $(TARGET)-debug
+RELEASE_TARGET := $(TARGET)
+
+DEBUG_OBJECTS := $(patsubst src/%.c,$(DEBUG_DIR)/%.o,$(SOURCES))
+RELEASE_OBJECTS := $(patsubst src/%.c,$(RELEASE_DIR)/%.o,$(SOURCES))
+
+DEBUG_DEPS := $(DEBUG_OBJECTS:.o=.d)
+RELEASE_DEPS := $(RELEASE_OBJECTS:.o=.d)
 
 # ==========================================
 # Build rules
 # ==========================================
 
-.PHONY: all clean rebuild
+.PHONY: all debug release clean rebuild
 
-all: $(TARGET)
+# Default build
+all: debug
 
-# Link executable
-$(TARGET): $(OBJECTS)
+debug: $(DEBUG_TARGET)
+
+release: $(RELEASE_TARGET)
+
+# ==========================================
+# Debug build
+# ==========================================
+
+$(DEBUG_TARGET): $(DEBUG_OBJECTS)
 	@echo "  LINK    $@"
-	@$(CC) $(LDFLAGS) -o $@ $^ $(LDLIBS)
+	@$(CC) -o $@ $^
 
-# Compile individual source files
-$(BUILD)/%.o: %.c | $(BUILD)
-	@echo "  CC      $<"
-	@$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
+$(DEBUG_DIR)/%.o: src/%.c | $(DEBUG_DIR)
+	@echo "  CC      $< (debug)"
+	@$(CC) $(CPPFLAGS) -std=$(STD) $(WARNINGS) $(DEBUG_FLAGS) -c $< -o $@
 
-# Create build directory
-$(BUILD):
+# ==========================================
+# Release build
+# ==========================================
+
+$(RELEASE_TARGET): $(RELEASE_OBJECTS)
+	@echo "  LINK    $@"
+	@$(CC) -o $@ $^
+
+$(RELEASE_DIR)/%.o: src/%.c | $(RELEASE_DIR)
+	@echo "  CC      $< (release)"
+	@$(CC) $(CPPFLAGS) -std=$(STD) $(WARNINGS) $(RELEASE_FLAGS) -c $< -o $@
+
+# ==========================================
+# Create build directories
+# ==========================================
+
+$(DEBUG_DIR) $(RELEASE_DIR):
 	@mkdir -p $@
 
 # ==========================================
@@ -53,12 +88,13 @@ $(BUILD):
 
 clean:
 	@echo "  CLEAN"
-	@rm -rf $(BUILD) $(TARGET)
+	@rm -rf $(BUILD) $(DEBUG_TARGET) $(RELEASE_TARGET)
 
-rebuild: clean all
+rebuild: clean debug
 
 # ==========================================
 # Header dependencies
 # ==========================================
 
--include $(DEPS)
+-include $(DEBUG_DEPS)
+-include $(RELEASE_DEPS)
